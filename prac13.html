@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Student Registration Form</title>
+
+<style>
+
+/* Page Background */
+body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(to right, #4facfe, #00f2fe);
+    margin: 0;
+    padding: 0;
+}
+
+/* Form Container */
+.container {
+    width: 500px;
+    margin: 50px auto;
+    background-color: white;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0px 0px 15px rgba(0,0,0,0.2);
+}
+
+/* Heading */
+h2 {
+    text-align: center;
+    color: #333;
+    margin-bottom: 20px;
+}
+
+/* Labels */
+label {
+    font-weight: bold;
+    color: #444;
+}
+
+/* Inputs */
+input[type="text"],
+input[type="password"],
+textarea,
+select {
+    width: 100%;
+    padding: 10px;
+    margin-top: 5px;
+    margin-bottom: 15px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+    font-size: 14px;
+}
+
+/* Textarea resize */
+textarea {
+    resize: none;
+}
+
+/* Radio buttons */
+.gender-group {
+    margin-bottom: 15px;
+}
+
+/* Buttons */
+input[type="submit"],
+input[type="reset"] {
+    width: 48%;
+    padding: 10px;
+    font-size: 16px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+/* Submit Button */
+input[type="submit"] {
+    background-color: #28a745;
+    color: white;
+}
+
+/* Reset Button */
+input[type="reset"] {
+    background-color: #dc3545;
+    color: white;
+    float: right;
+}
+
+/* Hover Effects */
+input[type="submit"]:hover {
+    background-color: #218838;
+}
+
+input[type="reset"]:hover {
+    background-color: #c82333;
+}
+
+</style>
+
+<script>
+function validateForm() {
+
+    let enroll = document.forms["studentForm"]["enroll"].value;
+    let name = document.forms["studentForm"]["name"].value;
+    let email = document.forms["studentForm"]["email"].value;
+    let password = document.forms["studentForm"]["password"].value;
+    let confirm = document.forms["studentForm"]["confirm"].value;
+    let phone = document.forms["studentForm"]["phone"].value;
+    let address = document.forms["studentForm"]["address"].value;
+    let branch = document.forms["studentForm"]["branch"].value;
+
+    let gender = document.querySelector('input[name="gender"]:checked');
+
+    if (enroll == "") {
+        alert("Enrollment Number is required");
+        return false;
+    }
+
+    if (name == "") {
+        alert("Name is required");
+        return false;
+    }
+
+    let emailPattern = /^[^ ]+@[^ ]+\.[a-z]{2,3}$/;
+
+    if (!email.match(emailPattern)) {
+        alert("Enter valid Email ID");
+        return false;
+    }
+
+    if (password.length < 6) {
+        alert("Password must be at least 6 characters");
+        return false;
+    }
+
+    if (password != confirm) {
+        alert("Passwords do not match");
+        return false;
+    }
+
+    let phonePattern = /^[0-9]{10}$/;
+
+    if (!phone.match(phonePattern)) {
+        alert("Enter valid 10-digit phone number");
+        return false;
+    }
+
+    if (address == "") {
+        alert("Address is required");
+        return false;
+    }
+
+    if (!gender) {
+        alert("Select Gender");
+        return false;
+    }
+
+    if (branch == "") {
+        alert("Select Branch");
+        return false;
+    }
+
+    alert("Form submitted successfully!");
+    return true;
+}
+</script>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>Student Registration Form</h2>
+
+<form name="studentForm" onsubmit="return validateForm()">
+
+<label>Enrollment Number:</label>
+<input type="text" name="enroll">
+
+<label>Name:</label>
+<input type="text" name="name">
+
+<label>Email ID:</label>
+<input type="text" name="email">
+
+<label>Password:</label>
+<input type="password" name="password">
+
+<label>Confirm Password:</label>
+<input type="password" name="confirm">
+
+<label>Phone Number:</label>
+<input type="text" name="phone">
+
+<label>Address:</label>
+<textarea name="address" rows="3"></textarea>
+
+<label>Gender:</label>
+<div class="gender-group">
+<input type="radio" name="gender" value="Male"> Male
+<input type="radio" name="gender" value="Female"> Female
+<input type="radio" name="gender" value="Other"> Other
+</div>
+
+<label>Branch:</label>
+<select name="branch">
+    <option value="">--Select Branch--</option>
+    <option value="CSE">Computer Science</option>
+    <option value="IT">Information Technology</option>
+    <option value="CE">Civil Engineering</option>
+    <option value="ME">Mechanical Engineering</option>
+    <option value="EE">Electrical Engineering</option>
+</select>
+
+<input type="submit" value="Submit">
+<input type="reset" value="Reset">
+
+</form>
+
+</div>
+
+</body>
+</html>

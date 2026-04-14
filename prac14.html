@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cyber Quiz App</title>
+
+<style>
+
+/* NEW CSS DESIGN */
+
+body {
+    margin: 0;
+    font-family: "Segoe UI", sans-serif;
+    background: linear-gradient(135deg, #0f172a, #1e293b);
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.quiz-wrapper {
+    background: #ffffff;
+    width: 90%;
+    max-width: 520px;
+    padding: 25px;
+    border-radius: 16px;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.25);
+}
+
+/* Progress Bar */
+
+.progress-bar {
+    height: 10px;
+    background: #e5e7eb;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 20px;
+}
+
+.progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #06b6d4, #6366f1);
+    transition: 0.3s;
+}
+
+/* Question */
+
+h2 {
+    margin-bottom: 15px;
+    color: #0f172a;
+}
+
+/* Options */
+
+.option-btn {
+    width: 100%;
+    padding: 12px;
+    margin-bottom: 10px;
+    border-radius: 10px;
+    border: 2px solid #cbd5f5;
+    background: #f8fafc;
+    cursor: pointer;
+    font-size: 15px;
+    transition: 0.2s;
+}
+
+.option-btn:hover {
+    background: #e0e7ff;
+    border-color: #6366f1;
+}
+
+/* Answer Colors */
+
+.correct {
+    background: #dcfce7;
+    border-color: #22c55e;
+}
+
+.wrong {
+    background: #fee2e2;
+    border-color: #ef4444;
+}
+
+/* Buttons */
+
+.next-btn {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 10px;
+    background: linear-gradient(90deg, #6366f1, #06b6d4);
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 10px;
+}
+
+.next-btn:disabled {
+    background: #94a3b8;
+    cursor: not-allowed;
+}
+
+/* Result */
+
+.result-box {
+    text-align: center;
+}
+
+.hidden {
+    display: none;
+}
+
+.score-text {
+    font-size: 32px;
+    font-weight: bold;
+    color: #6366f1;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="quiz-wrapper">
+
+<div class="progress-bar">
+<div id="progressFill" class="progress-fill"></div>
+</div>
+
+<div id="quizArea">
+
+<h2 id="questionText">
+Question Loading...
+</h2>
+
+<div id="optionsBox"></div>
+
+<button id="nextBtn"
+class="next-btn"
+onclick="nextQuestion()"
+disabled>
+Next Question
+</button>
+
+</div>
+
+<div id="resultArea"
+class="result-box hidden">
+
+<h2>Quiz Completed 🎉</h2>
+
+<div id="scoreText"
+class="score-text">
+0
+</div>
+
+<p id="resultMessage"></p>
+
+<button class="next-btn"
+onclick="restartQuiz()">
+Restart Quiz
+</button>
+
+</div>
+
+</div>
+
+<script>
+
+/* NEW QUESTIONS */
+
+const quizQuestions = [
+
+{
+question: "What does XSS stand for?",
+options: [
+"Extra Secure System",
+"Cross-Site Scripting",
+"Extended Security Service",
+"Cross Server Setup"
+],
+correct: 1
+},
+
+{
+question: "Which tool is commonly used for network scanning?",
+options: [
+"Photoshop",
+"Nmap",
+"MS Word",
+"Excel"
+],
+correct: 1
+},
+
+{
+question: "Which protocol is secure?",
+options: [
+"HTTP",
+"FTP",
+"HTTPS",
+"Telnet"
+],
+correct: 2
+},
+
+{
+question: "What is used to protect passwords?",
+options: [
+"Encryption",
+"Formatting",
+"Compression",
+"Color Coding"
+],
+correct: 0
+},
+
+{
+question: "Which attack tries many password combinations?",
+options: [
+"Phishing",
+"Brute Force",
+"DDoS",
+"Sniffing"
+],
+correct: 1
+}
+
+];
+
+let current = 0;
+let score = 0;
+let selectedIndex = null;
+
+/* Elements */
+
+const questionText =
+document.getElementById("questionText");
+
+const optionsBox =
+document.getElementById("optionsBox");
+
+const nextBtn =
+document.getElementById("nextBtn");
+
+const progressFill =
+document.getElementById("progressFill");
+
+const quizArea =
+document.getElementById("quizArea");
+
+const resultArea =
+document.getElementById("resultArea");
+
+const scoreText =
+document.getElementById("scoreText");
+
+const resultMessage =
+document.getElementById("resultMessage");
+
+/* Load Question */
+
+function loadQuestion() {
+
+let q = quizQuestions[current];
+
+questionText.innerText = q.question;
+
+optionsBox.innerHTML = "";
+
+q.options.forEach((opt, i) => {
+
+let btn =
+document.createElement("button");
+
+btn.innerText = opt;
+
+btn.classList.add("option-btn");
+
+btn.onclick = () => selectAnswer(btn, i);
+
+optionsBox.appendChild(btn);
+
+});
+
+updateProgress();
+
+nextBtn.disabled = true;
+
+}
+
+/* Select Answer */
+
+function selectAnswer(button, i) {
+
+selectedIndex = i;
+
+let correctIndex =
+quizQuestions[current].correct;
+
+document
+.querySelectorAll(".option-btn")
+.forEach(btn => btn.disabled = true);
+
+if (i === correctIndex) {
+
+button.classList.add("correct");
+
+score++;
+
+} else {
+
+button.classList.add("wrong");
+
+document
+.querySelectorAll(".option-btn")
+[correctIndex]
+.classList.add("correct");
+
+}
+
+nextBtn.disabled = false;
+
+}
+
+/* Next */
+
+function nextQuestion() {
+
+current++;
+
+if (current < quizQuestions.length) {
+
+loadQuestion();
+
+} else {
+
+showResults();
+
+}
+
+}
+
+/* Progress */
+
+function updateProgress() {
+
+let percent =
+(current / quizQuestions.length) * 100;
+
+progressFill.style.width =
+percent + "%";
+
+}
+
+/* Results */
+
+function showResults() {
+
+quizArea.classList.add("hidden");
+
+resultArea.classList.remove("hidden");
+
+scoreText.innerText =
+score + " / " + quizQuestions.length;
+
+let percent =
+(score / quizQuestions.length) * 100;
+
+if (percent === 100)
+
+resultMessage.innerText =
+"Outstanding Performance 🏆";
+
+else if (percent >= 50)
+
+resultMessage.innerText =
+"Good Knowledge 👍";
+
+else
+
+resultMessage.innerText =
+"Keep Practicing 📚";
+
+progressFill.style.width = "100%";
+
+}
+
+/* Restart */
+
+function restartQuiz() {
+
+current = 0;
+
+score = 0;
+
+quizArea.classList.remove("hidden");
+
+resultArea.classList.add("hidden");
+
+loadQuestion();
+
+}
+
+/* Start */
+
+loadQuestion();
+
+</script>
+
+</body>
+</html>
